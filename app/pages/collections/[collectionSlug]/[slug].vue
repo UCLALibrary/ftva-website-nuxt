@@ -17,9 +17,18 @@ const route = useRoute()
 
 const { collectionSlug, slug } = route.params
 
-// DATA
+const collectionItemParentCollectionType = computed(() => {
+  switch (collectionSlug) {
+    case 'la-rebellion':
+    case 'in-the-life':
+      return 'ftvaCollectionStory'
+    default:
+      return 'ftvaCollection'
+  }
+})
+
 const { data, error } = await useAsyncData(`collection-item-${slug}`, async () => {
-  const data: any = await $graphql.default.request(FTVACollectionItem, { slug: String(slug).normalize('NFD'), collectionSlug })
+  const data: any = await $graphql.default.request(FTVACollectionItem, { slug: String(slug).normalize('NFD'), collectionSlug, collectionItemParentCollectionType: collectionItemParentCollectionType.value })
   return data
 })
 
@@ -194,7 +203,7 @@ const parsedRelatedContent = computed(() => {
     return {
       image: { ...parseImage(obj), sizes: '(min-width: 1380px) 365px, (min-width: 1100px) calc(24.23vw + 35px), 274px' },
       title: obj.title,
-      to: obj.slug,
+      to: `/${obj.uri}`,
       videoEmbed: obj.videoEmbed
     }
   })
@@ -281,6 +290,7 @@ const pageClasses = computed(() => {
             <VideoEmbed
               :trailer="page.videoEmbed"
               :poster-image="page.ftvaImage[0]"
+              :aspect-ratio="75.03"
             />
           </template>
         </ResponsiveVideo>
@@ -405,32 +415,6 @@ const pageClasses = computed(() => {
 
 <style lang="scss" scoped>
 @use 'assets/styles/slug-pages.scss' as *;
-
-// START unset the aspect ratio on VideoEmbed & set to 100% height and width
-// Once Tech Debt Ticket LADI-5347 is complete these style can hopefully be removed
-:deep(.responsive-video) {
-  .video-embed {
-    height: 100%;
-    width: 100%;
-  }
-}
-
-:deep(.video-embed) {
-  .cover-container {
-    .cover {
-      aspect-ratio: unset;
-    }
-  }
-
-  .video-embed {
-    .video-container {
-      height: 100%;
-      width: 100%;
-    }
-  }
-}
-
-// END unset the aspect ratio on VideoEmbed
 
 .page-collection-item-detail {
   position: relative;

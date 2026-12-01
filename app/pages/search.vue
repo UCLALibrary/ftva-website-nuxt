@@ -607,7 +607,7 @@ const pageClasses = computed(() => {
 }
 
 :deep(.button-dropdown-modal-wrapper.is-expanded) {
-  z-index: 99;
+  z-index: 99; // must be below the sticky header elements at 100
 }
 
 .search-page {
